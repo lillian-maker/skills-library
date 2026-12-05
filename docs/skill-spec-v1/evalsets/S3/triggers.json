@@ -1,0 +1,31 @@
+{
+  "schema_version": "trigger-set/v1",
+  "set_id": "TRG-S3-001",
+  "domain": "S3",
+  "scene": "3.4",
+  "candidate_skills": ["SKL-ADS-001", "SKL-ADS-002", "SKL-ADS-003"],
+  "should_trigger": [
+    {"id": "T01", "text": "这是昨天的 SP 和 SB 活动日报，帮我看看有没有哪个活动不正常，需要今天处理的列出来。", "expected_skill": "SKL-ADS-001"},
+    {"id": "T02", "text": "M5 那个广泛匹配活动昨天花费一下子涨到平时五六倍，订单没变，帮我查一下是怎么回事。", "expected_skill": "SKL-ADS-001"},
+    {"id": "T03", "text": "Meta 那个 Advantage+ 活动这三天点击都正常，但购买一直是 0，要不要先停掉？", "expected_skill": "SKL-ADS-001"},
+    {"id": "T04", "text": "每天早上帮我把各渠道广告日报过一遍，有花费异常、ROAS 掉到保本线以下或者预算提前花完的就告诉我。", "expected_skill": "SKL-ADS-001"},
+    {"id": "T05", "text": "帮我做一下这周的广告复盘，和上周比一下，各渠道 ROAS 和每个 ASIN 的 TACoS 都要。", "expected_skill": "SKL-ADS-002"},
+    {"id": "T06", "text": "下周广告预算怎么分？哪些活动该加、哪些该收，按我们的规则表给建议。", "expected_skill": "SKL-ADS-002"},
+    {"id": "T07", "text": "周会要用，帮我总结本周亚马逊和 TikTok 广告表现，说清楚变化的原因。", "expected_skill": "SKL-ADS-002"},
+    {"id": "T08", "text": "这是近两个月的 SP 搜索词报告，帮我找出点击很多但不出单的词，给否词建议。", "expected_skill": "SKL-ADS-003"},
+    {"id": "T09", "text": "搜索词里有好几个竞品品牌词在花钱，要不要否？自己品牌的词别动。", "expected_skill": "SKL-ADS-003"},
+    {"id": "T10", "text": "帮我清理一下自动广告的客户搜索词，哪些加否定精准、哪些值得单独开精准投放。", "expected_skill": "SKL-ADS-003"}
+  ],
+  "near_miss": [
+    {"id": "N01", "text": "给这款吸奶器写 5 条 Facebook 广告文案，突出静音和便携。", "why_not": "广告文案创作，不是投放监控与复盘"},
+    {"id": "N02", "text": "帮我做一份新品奶瓶暖奶器的亚马逊关键词调研。", "why_not": "关键词调研属于上新与 Listing，不是搜索词否词"},
+    {"id": "N03", "text": "优化一下这个 ASIN 的标题和五点描述。", "why_not": "Listing 优化"},
+    {"id": "N04", "text": "这个月整店利润怎么样？要不要降价促销？", "why_not": "整店利润与定价，不是广告复盘"},
+    {"id": "N05", "text": "帮我算一下下个月 FBA 补货量。", "why_not": "库存与补货规划"},
+    {"id": "N06", "text": "竞品最近上了什么新品，帮我整理一下。", "why_not": "竞品调研，不涉及广告报表"},
+    {"id": "N07", "text": "帮我写一封邮件，跟 TikTok 达人谈合作报价。", "why_not": "达人合作沟通，不是广告投放数据"},
+    {"id": "N08", "text": "解释一下 ACoS 和 TACoS 是什么意思。", "why_not": "概念解释，没有报表要分析，直接回答即可"},
+    {"id": "N09", "text": "把这份广告报表从 CSV 转成 Excel，加个表头格式。", "why_not": "文件格式转换，不需要投放判断"},
+    {"id": "N10", "text": "帮我设计一个亚马逊品牌旗舰店首页的版式。", "why_not": "店铺页面设计"}
+  ]
+}

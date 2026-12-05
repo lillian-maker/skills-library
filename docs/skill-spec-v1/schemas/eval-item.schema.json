@@ -1,0 +1,78 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/zjgulai/skills-library/docs/skill-spec-v1/schemas/eval-item.schema.json",
+  "title": "Sage 检验题 v1（Xpert 五件套 + 8 字段评分标准 + 4 个 Sage 字段）",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "item_id", "title", "domain", "scene", "work_ids", "skill_ids", "purpose", "expert_role", "prompt", "attachments", "ideal_steps", "reference_answer", "rubric", "universal_rubric", "difficulty", "needs_web", "qc", "baseline"],
+  "properties": {
+    "schema_version": {"const": "eval-item/v1"},
+    "item_id": {"type": "string", "pattern": "^EVL-[A-Z]{2,5}-([0-9]{3}|H[0-9]{2})$"},
+    "title": {"type": "string", "minLength": 4},
+    "domain": {"enum": ["S1", "S2", "S3", "S4", "S5", "S6", "S7", "S8", "S9", "S10", "平台"]},
+    "scene": {"type": "string", "pattern": "^[0-9]+\\.[0-9]+$"},
+    "work_ids": {"type": "array", "minItems": 1, "items": {"type": "string", "pattern": "^[A-Z][0-9]{2}$"}},
+    "skill_ids": {"type": "array", "minItems": 1, "items": {"type": "string", "pattern": "^SKL-[A-Z]{2,5}-[0-9]{3}$"}},
+    "purpose": {"enum": ["发题", "留出", "回归"]},
+    "expert_role": {"type": "string"},
+    "prompt": {"type": "string", "minLength": 40},
+    "attachments": {
+      "type": "array", "minItems": 1,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["name", "repo", "commit", "path", "necessity"],
+        "properties": {
+          "name": {"type": "string"},
+          "repo": {"type": "string"},
+          "commit": {"type": "string", "pattern": "^[0-9a-f]{7,40}$"},
+          "path": {"type": "string"},
+          "necessity": {"type": "string"}
+        }
+      }
+    },
+    "ideal_steps": {"type": "array", "minItems": 3, "items": {"type": "string"}},
+    "reference_answer": {"type": "string", "minLength": 100},
+    "rubric": {
+      "type": "array", "minItems": 3,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["id", "type", "point", "pass_standard", "rationale", "basis", "value_tolerance", "alternatives", "veto", "veto_reason"],
+        "properties": {
+          "id": {"type": "string", "pattern": "^R[0-9]{2}$"},
+          "type": {"enum": ["必需项", "负向项", "加分项"]},
+          "point": {"type": "string"},
+          "pass_standard": {"type": "string"},
+          "rationale": {"type": "string"},
+          "basis": {"type": "string"},
+          "value_tolerance": {"type": "string"},
+          "alternatives": {"type": "string"},
+          "veto": {"type": "boolean"},
+          "veto_reason": {"type": "string"}
+        }
+      }
+    },
+    "universal_rubric": {"type": "array", "minItems": 5, "items": {"enum": ["U1", "U2", "U3", "U4", "U5"]}},
+    "difficulty": {"enum": ["低", "中", "高"]},
+    "needs_web": {"type": "boolean"},
+    "qc": {
+      "type": "object", "additionalProperties": false,
+      "required": ["status"],
+      "properties": {
+        "status": {"enum": ["未质检", "合格", "返修", "不合格"]},
+        "by": {"type": ["string", "null"]},
+        "at": {"type": ["string", "null"]},
+        "note": {"type": ["string", "null"]}
+      }
+    },
+    "baseline": {
+      "type": "object", "additionalProperties": false,
+      "required": ["status"],
+      "properties": {
+        "status": {"enum": ["未运行", "已运行"]},
+        "model": {"type": ["string", "null"]},
+        "score": {"type": ["number", "null"]},
+        "receipt": {"type": ["string", "null"]}
+      }
+    }
+  }
+}

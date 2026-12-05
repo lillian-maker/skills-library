@@ -1,0 +1,200 @@
+{
+  "schema_version": "skill-record/v1",
+  "skill_id": "SKL-ADS-001",
+  "name": "ads-daily-monitor",
+  "title_zh": "广告每日巡检",
+  "version": "0.1.0",
+  "domain": "S3",
+  "scene": "3.4",
+  "work_ids": [
+    "R22"
+  ],
+  "expert_ids": [
+    "AGT-032"
+  ],
+  "sources": [
+    {
+      "repo": "zjgulai/lute_skills_starlink",
+      "branch": "main",
+      "commit": "c40b413284f68ff4e2c9cdcbf66b56b14eb93629",
+      "path": "skills/so-amazon-ppc-analyzer/SKILL.md",
+      "license": "MIT",
+      "visibility": "private",
+      "brand_risk": "低",
+      "adaptation": "重写",
+      "note": "取审计维度、搜索词卫生、只给建议不执行的原则；未使用该技能 tests/ 下的品牌样例。来源仓为私有仓，本记录只引用路径与提交，正文为重写。"
+    },
+    {
+      "repo": "zjgulai/data_analysis_expert",
+      "branch": "main",
+      "commit": "e99f7089791b31891a7b5bb9cc352f161852c8e3",
+      "path": "cross_border_ecommerce_skills/skills/16-channel-analysis/ad-performance-analysis/SKILL.md",
+      "license": "NOASSERTION",
+      "visibility": "public",
+      "brand_risk": "低",
+      "adaptation": "重写",
+      "note": "仓库没有授权文件；与本仓同属 zjgulai。只取指标体系与归因窗口、数据延迟等注意事项，未复制示例数据。"
+    }
+  ],
+  "body": "SKILL.md",
+  "trigger": {
+    "description": "做什么：对亚马逊 SP/SB/SD 与站外（Meta、TikTok）广告日报做每日巡检，按客户广告规则找出花费突增、ROAS 跌破盈亏平衡、转化回传中断、预算提前耗尽和报表缺日，输出带证据数值的告警清单与待确认建议。何时用：投放负责人要看\"昨天/最近几天广告有没有异常、要不要处理\"，或定时巡检任务交来一批日报时。何时不用：做周度复盘和预算再分配（改用 ads-weekly-review）；专门清理搜索词和否词（改用 ads-search-term-negation）；写广告文案或素材；直接改出价或预算。",
+    "when_to_use": [
+      "要看昨天或最近几天广告是否异常、哪些活动要处理",
+      "定时巡检任务交来一批按天的广告报表"
+    ],
+    "when_not_to_use": [
+      "周度复盘与预算再分配（ads-weekly-review）",
+      "逐条清理搜索词（ads-search-term-negation）",
+      "写广告文案或素材",
+      "要求直接改出价、预算或暂停活动"
+    ],
+    "near_miss_examples": [
+      "帮我做一下本周广告复盘，下周预算怎么分",
+      "帮我把这份搜索词报告里该否的词挑出来",
+      "给这款吸奶器写 5 条 Facebook 广告文案"
+    ]
+  },
+  "inputs": [
+    {
+      "name": "广告活动日报",
+      "type": "CSV",
+      "required": true,
+      "example": "SYNTHETIC_amazon_sp_campaign_daily.csv（Date, Campaign Name, Budget, Spend, Clicks, 7 Day Total Orders, 7 Day Total Sales）"
+    },
+    {
+      "name": "广告规则表",
+      "type": "JSON",
+      "required": true,
+      "example": "SYNTHETIC_ad_rules.json（毛利率、目标 ACoS、阈值、调整权限）"
+    },
+    {
+      "name": "亚马逊业务报告",
+      "type": "CSV",
+      "required": false,
+      "example": "SYNTHETIC_amazon_business_report_by_asin_daily.csv"
+    },
+    {
+      "name": "巡检日期",
+      "type": "日期",
+      "required": false,
+      "example": "2026-10-31（默认取报表最后一天的次日）"
+    }
+  ],
+  "outputs": [
+    {
+      "deliverable": "巡检摘要",
+      "format": "Markdown",
+      "acceptance_rule": "写明覆盖的报表、日期和缺失数据"
+    },
+    {
+      "deliverable": "告警清单",
+      "format": "Markdown 表格",
+      "acceptance_rule": "每条有规则编号或默认阈值、可复算的证据数值，未命中的活动不报"
+    },
+    {
+      "deliverable": "待确认动作清单",
+      "format": "Markdown 表格",
+      "acceptance_rule": "幅度不超过权限上限，均标'建议，需人确认后执行。'"
+    }
+  ],
+  "steps": [
+    "核对数据完整性，缺日标数据缺失，不补 0",
+    "统一口径：SP 7 天、SB/SD 14 天归因，站外与亚马逊分开",
+    "按规则检查花费突增",
+    "检查 ROAS 连续低于盈亏平衡",
+    "检查站外转化回传中断，不当成效果崩盘",
+    "检查预算提前耗尽且 ROAS 达标",
+    "整理告警并排优先级",
+    "复算证据数值，确认无误报"
+  ],
+  "stop_conditions": [
+    "只给建议，不执行任何出价、预算、否词、暂停或启用操作",
+    "建议幅度不超过规则表权限",
+    "规则与报表对不上、指标冲突、缺日覆盖判断区间、毛利率或目标缺失时停下问人",
+    "报表读取失败时明确报错"
+  ],
+  "references": [],
+  "eval_items": [
+    {
+      "item_id": "EVL-ADS-001",
+      "purpose": "发题",
+      "rubric_ref": "evalsets/S3/items/EVL-ADS-001.json"
+    },
+    {
+      "item_id": "EVL-ADS-H01",
+      "purpose": "留出"
+    }
+  ],
+  "rubric": {
+    "fields": "xpert-8",
+    "universal": [
+      "U1",
+      "U2",
+      "U3",
+      "U4",
+      "U5"
+    ],
+    "weights": {
+      "required": 3,
+      "bonus": 1,
+      "negative_penalty": 3
+    },
+    "pass_score": 90
+  },
+  "checks": {
+    "A": {
+      "status": "通过",
+      "receipt": "node skill-lifecycle/trial-home/screening/skill-record-check.mjs docs/skill-spec-v1 → ok: true，findings 0",
+      "at": "2026-12-05"
+    },
+    "B": {
+      "status": "未运行",
+      "trigger_rate": null,
+      "near_miss_rate": null,
+      "model": null,
+      "receipt": null,
+      "at": null
+    },
+    "C": {
+      "status": "未运行",
+      "groups": null,
+      "min_score": null,
+      "receipt": null,
+      "at": null
+    },
+    "D": {
+      "status": "未运行",
+      "delta": null,
+      "ci_low": null,
+      "ci_high": null,
+      "heldout_delta": null,
+      "runs": null,
+      "baseline": null,
+      "receipt": null,
+      "at": null
+    },
+    "E": {
+      "status": "未运行",
+      "receipt": null,
+      "at": null
+    }
+  },
+  "level": "L0",
+  "verification": "候选",
+  "gaps": [
+    {
+      "type": "缺题",
+      "detail": "进 L3 需至少 5 道合格题（含 2 道留出），现有 1 道发题、1 道留出，均未质检。",
+      "handoff_to": "LL 侧研发（出题与终审）"
+    },
+    {
+      "type": "缺数据",
+      "detail": "真实广告报表未到位，当前题和样例只用 AD-Agent 合成报表 ads_s3_v1；真实导出到位后只在本地测试，不进公开仓。",
+      "handoff_to": "LL（提供真实导出）"
+    }
+  ],
+  "next_action": "跑检验 B（触发集 TRG-S3-001，模型 Opus 5.5，额度不足时用 DeepSeek V4 Pro，上限 50 元）；题质检合格后跑检验 C。",
+  "owner": "LL",
+  "updated": "2026-12-05"
+}

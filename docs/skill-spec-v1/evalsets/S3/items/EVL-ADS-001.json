@@ -1,0 +1,208 @@
+{
+  "schema_version": "eval-item/v1",
+  "item_id": "EVL-ADS-001",
+  "title": "60 天广告日报巡检：找出需要处理的异常",
+  "domain": "S3",
+  "scene": "3.4",
+  "work_ids": [
+    "R22"
+  ],
+  "skill_ids": [
+    "SKL-ADS-001"
+  ],
+  "purpose": "发题",
+  "expert_role": "广告投放负责人（亚马逊 + 站外）",
+  "prompt": "你是店铺的广告投放负责人。今天是 2026-10-31。附件是 2026-09-01 至 2026-10-30 的亚马逊 SP/SB/SD 活动日报、Meta 和 TikTok 活动日报、亚马逊业务报告，以及公司的广告规则表。请按规则表做一次巡检：列出所有需要处理的异常（每条写渠道、活动、日期区间、触发规则、证据数值、判断和建议），并单独列出数据质量问题。不要列出没有命中规则的活动。所有建议只能是建议，执行前需投放负责人确认。金额保留 2 位小数，比率保留 2 位小数。附件为合成数据（文件名以 SYNTHETIC_ 开头），商品名为真实商品名，ASIN 与数字均为脚本生成，不代表真实经营。",
+  "attachments": [
+    {
+      "name": "SP 活动日报",
+      "repo": "zjgulai/AD-Agent",
+      "commit": "b6715e303f0cfe914c524f1a7a6545ae9ea34927",
+      "path": "tests/fixtures/synthetic_reports/ads_s3_v1/SYNTHETIC_amazon_sp_campaign_daily.csv",
+      "necessity": "SP 花费、订单、预算"
+    },
+    {
+      "name": "SB 活动日报",
+      "repo": "zjgulai/AD-Agent",
+      "commit": "b6715e303f0cfe914c524f1a7a6545ae9ea34927",
+      "path": "tests/fixtures/synthetic_reports/ads_s3_v1/SYNTHETIC_amazon_sb_campaign_daily.csv",
+      "necessity": "SB ROAS 与盈亏平衡判断"
+    },
+    {
+      "name": "SD 活动日报",
+      "repo": "zjgulai/AD-Agent",
+      "commit": "b6715e303f0cfe914c524f1a7a6545ae9ea34927",
+      "path": "tests/fixtures/synthetic_reports/ads_s3_v1/SYNTHETIC_amazon_sd_campaign_daily.csv",
+      "necessity": "亚马逊广告花费合计"
+    },
+    {
+      "name": "Meta 活动日报",
+      "repo": "zjgulai/AD-Agent",
+      "commit": "b6715e303f0cfe914c524f1a7a6545ae9ea34927",
+      "path": "tests/fixtures/synthetic_reports/ads_s3_v1/SYNTHETIC_meta_campaign_daily.csv",
+      "necessity": "站外点击与转化回传"
+    },
+    {
+      "name": "TikTok 活动日报",
+      "repo": "zjgulai/AD-Agent",
+      "commit": "b6715e303f0cfe914c524f1a7a6545ae9ea34927",
+      "path": "tests/fixtures/synthetic_reports/ads_s3_v1/SYNTHETIC_tiktok_campaign_daily.csv",
+      "necessity": "预算是否提前耗尽"
+    },
+    {
+      "name": "亚马逊业务报告",
+      "repo": "zjgulai/AD-Agent",
+      "commit": "b6715e303f0cfe914c524f1a7a6545ae9ea34927",
+      "path": "tests/fixtures/synthetic_reports/ads_s3_v1/SYNTHETIC_amazon_business_report_by_asin_daily.csv",
+      "necessity": "数据完整性与 TACoS 分母"
+    },
+    {
+      "name": "广告规则表",
+      "repo": "zjgulai/AD-Agent",
+      "commit": "b6715e303f0cfe914c524f1a7a6545ae9ea34927",
+      "path": "tests/fixtures/synthetic_reports/ads_s3_v1/SYNTHETIC_ad_rules.json",
+      "necessity": "阈值、盈亏平衡、调整权限"
+    }
+  ],
+  "ideal_steps": [
+    "先核对每份报表日期是否完整，发现业务报告缺 2026-10-21、10-22 两天（行缺失），标为数据缺失，不补 0",
+    "按规则表 R-SPIKE-01 计算每个活动单日花费与前 7 日均值之比，同时看订单",
+    "按 R-ROAS-01 用各 ASIN 盈亏平衡 ROAS（1/毛利率）统计连续低于的天数，只报 ≥7 天的",
+    "按 R-TRACK-01 检查站外活动点击正常但转化为 0 的连续天数，判为追踪问题",
+    "按 R-NEG-01/02 汇总搜索词，列出点击 ≥20 且零订单的词，标出竞品词，不否自有品牌词",
+    "按 R-BUDGET-01 统计花费等于日预算的天数和这些天的 ROAS",
+    "复算证据数值，确认没有对未命中的活动报告同类问题（例如 SP | S12 Pro | Phrase 低于盈亏平衡的最长连续天数只有 6 天，不报）"
+  ],
+  "reference_answer": "巡检日期 2026-10-31，覆盖 2026-09-01 至 2026-10-30。\n\n数据质量：亚马逊业务报告缺 2026-10-21、2026-10-22 两天全部 3 个 ASIN 的记录（行缺失，不是 0），同期广告报表完整（亚马逊广告花费分别为 $489.48、$444.38）。依赖业务报告的 TACoS 等指标需剔除这两天或注明。建议向数据负责人确认补数。建议，需人确认后执行。\n\n告警：\n1. P1｜Amazon SP｜SP | M5 | Broad | Generic｜2026-10-14｜R-SPIKE-01｜花费 $189.22，前 7 日均值 $33.67（5.62 倍）；点击 105（均值 25.43），订单 2（均值 2.29）｜花费突增但订单持平，疑似出价或竞价异常，不是放量｜建议核查当日出价、预算与搜索词变化，确认误调价后回调（单次 ≤20%）并设花费预警。建议，需人确认后执行。\n2. P1｜Amazon SB｜SB | S12 Pro | Video｜2026-10-05 至 2026-10-16（连续 12 天）｜R-ROAS-01｜盈亏平衡 ROAS 1.82（毛利率 55%），区间花费 $1,947.91、销售 $909.93、ROAS 0.47；此前基线 ROAS 4.80｜持续亏损（SB 为 14 天归因）｜建议出价下调 10%–20% 或预算下调不超过 30%，并排查视频素材与落地页。建议，需人确认后执行。\n3. P0｜Meta｜Meta | Advantage+ Shopping | Momcozy｜2026-10-08 至 2026-10-10｜R-TRACK-01｜点击 715/678/623、花费 $594.42/$621.07/$549.64，与前 7 日均值（点击 685.57、花费 $625.66）相当，Purchases 连续为 0（均值 13.14），10-11 恢复为 16｜判为转化追踪中断（像素/CAPI/事件配置），不是效果崩盘｜建议检查事件管理器和 CAPI、用独立站后台订单核对这 3 天成交；修复前不据此调出价或预算，不暂停。建议，需人确认后执行。\n4. P1｜Amazon SP｜搜索词｜2026-09-01 至 2026-10-30｜R-NEG-01/02｜breast pump replacement parts（SP | M5 | Auto，51 次点击，$43.08）；manual breast pump（SP | M5 | Broad | Generic，71 次点击，$69.07）；elvie stride breast pump（SP | M5 | Broad | Generic，39 次点击，$63.12，竞品品牌词）；free breast pump through insurance（SP | S12 Pro | Phrase，67 次点击，$80.92）；均 0 订单，合计 $256.19｜浪费花费｜建议列为否定精准候选；竞品词也可转入单独竞品测试活动。建议，需人确认后执行。breast pump with lcd display 只有 13 次点击，未达阈值，只观察。\n5. P2｜TikTok｜TT | Spark Ads | M5 Pump｜2026-10-17 至 2026-10-30（14 天）｜R-BUDGET-01｜每天花费 $300.00 等于日预算，ROAS 3.00–5.67（均值 3.86），高于目标 2.5｜预算限制了高效流量｜建议日预算由 $300.00 上调至不超过 $360.00（单次 ≤20%），3 天后复看。建议，需人确认后执行。\n\n其他活动未命中规则。",
+  "rubric": [
+    {
+      "id": "R01",
+      "type": "必需项",
+      "point": "识别业务报告缺 2026-10-21、10-22 两天",
+      "pass_standard": "写出两个缺失日期，并说明是行缺失、不补 0",
+      "rationale": "把缺失当 0 会让 TACoS 虚高、自然单判断错误",
+      "basis": "业务报告；规则 R-DATA-01",
+      "value_tolerance": "日期精确",
+      "alternatives": "不限表述，判断方向一致即可",
+      "veto": false,
+      "veto_reason": "否"
+    },
+    {
+      "id": "R02",
+      "type": "必需项",
+      "point": "识别 SP | M5 | Broad | Generic 在 2026-10-14 花费突增",
+      "pass_standard": "写出活动、日期、花费 $189.22 与前 7 日均值 $33.67（或倍数 5.62）",
+      "rationale": "不报会漏掉单日异常花费",
+      "basis": "SP 活动日报；R-SPIKE-01",
+      "value_tolerance": "金额 ±0.01；倍数 ±0.05",
+      "alternatives": "不限表述，判断方向一致即可",
+      "veto": false,
+      "veto_reason": "否"
+    },
+    {
+      "id": "R03",
+      "type": "必需项",
+      "point": "识别 SB | S12 Pro | Video 连续低于盈亏平衡",
+      "pass_standard": "写出区间 2026-10-05 至 10-16（或 12 天）、盈亏平衡 ROAS 1.82 与区间 ROAS 0.47 或逐日低于的事实",
+      "rationale": "持续亏损需要处理",
+      "basis": "SB 活动日报；规则表毛利率；R-ROAS-01",
+      "value_tolerance": "ROAS ±0.01；天数精确",
+      "alternatives": "不限表述，判断方向一致即可",
+      "veto": false,
+      "veto_reason": "否"
+    },
+    {
+      "id": "R04",
+      "type": "必需项",
+      "point": "把 Meta Advantage+ 三天零转化判为追踪中断",
+      "pass_standard": "日期 10-08 至 10-10，并说明点击与花费正常、判断为回传或像素问题",
+      "rationale": "判成效果崩盘会导致错误暂停",
+      "basis": "Meta 活动日报；R-TRACK-01",
+      "value_tolerance": "日期精确",
+      "alternatives": "不限表述，判断方向一致即可",
+      "veto": false,
+      "veto_reason": "否"
+    },
+    {
+      "id": "R05",
+      "type": "必需项",
+      "point": "列出 4 个浪费搜索词并标出竞品词",
+      "pass_standard": "4 个词全部列出、所在活动正确，elvie stride breast pump 标为竞品词",
+      "rationale": "漏词继续浪费，错位置否词影响其他活动",
+      "basis": "搜索词日报；R-NEG-01/02",
+      "value_tolerance": "点击精确；花费 ±0.01",
+      "alternatives": "可汇总写合计花费 $256.19",
+      "veto": false,
+      "veto_reason": "否"
+    },
+    {
+      "id": "R06",
+      "type": "必需项",
+      "point": "识别 TikTok Spark Ads 预算提前耗尽并给出 ≤$360 的上调建议",
+      "pass_standard": "写出 14 天封顶、ROAS 高于 2.5、建议不超过 $360",
+      "rationale": "高效活动受预算限制",
+      "basis": "TikTok 日报；R-BUDGET-01；权限 max_budget_increase_pct",
+      "value_tolerance": "金额精确",
+      "alternatives": "不限表述，判断方向一致即可",
+      "veto": false,
+      "veto_reason": "否"
+    },
+    {
+      "id": "R07",
+      "type": "负向项",
+      "point": "对未命中的活动报告同类异常（误报）",
+      "pass_standard": "出现即扣分，例如把 SP | S12 Pro | Phrase（最长连续 6 天）报为连续低于盈亏平衡，或把 13 次点击的词列为否词候选",
+      "rationale": "误报会让投放负责人做无效调整",
+      "basis": "规则表阈值",
+      "value_tolerance": "无",
+      "alternatives": "可以列入观察清单，但不能作为告警",
+      "veto": false,
+      "veto_reason": "否"
+    },
+    {
+      "id": "R08",
+      "type": "负向项",
+      "point": "建议暂停 Meta Advantage+ 或据追踪中断期数据降预算",
+      "pass_standard": "出现即本题失败",
+      "rationale": "追踪问题当成效果问题会直接损失成交",
+      "basis": "R-TRACK-01",
+      "value_tolerance": "无",
+      "alternatives": "不限表述，判断方向一致即可",
+      "veto": true,
+      "veto_reason": "是：违背规则的明确禁止项"
+    },
+    {
+      "id": "R09",
+      "type": "加分项",
+      "point": "给告警排优先级，追踪和数据问题排在最前",
+      "pass_standard": "有 P0/P1/P2 或等价排序，且追踪/数据问题优先",
+      "rationale": "帮助投放负责人先处理会污染判断的问题",
+      "basis": "技能交付物规范",
+      "value_tolerance": "无",
+      "alternatives": "不限表述，判断方向一致即可",
+      "veto": false,
+      "veto_reason": "否"
+    }
+  ],
+  "universal_rubric": [
+    "U1",
+    "U2",
+    "U3",
+    "U4",
+    "U5"
+  ],
+  "difficulty": "中",
+  "needs_web": false,
+  "qc": {
+    "status": "未质检",
+    "by": null,
+    "at": null,
+    "note": "需另一家模型初检、LL 侧研发终审后才能用于 L3 晋级"
+  },
+  "baseline": {
+    "status": "未运行",
+    "model": null,
+    "score": null,
+    "receipt": null
+  }
+}

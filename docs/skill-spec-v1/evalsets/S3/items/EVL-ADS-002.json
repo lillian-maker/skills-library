@@ -1,0 +1,208 @@
+{
+  "schema_version": "eval-item/v1",
+  "item_id": "EVL-ADS-002",
+  "title": "广告周复盘：2026-10-12 至 10-18 对比上周并给预算建议",
+  "domain": "S3",
+  "scene": "3.4",
+  "work_ids": [
+    "R11"
+  ],
+  "skill_ids": [
+    "SKL-ADS-002"
+  ],
+  "purpose": "发题",
+  "expert_role": "广告投放负责人（亚马逊 + 站外）",
+  "prompt": "你是广告投放负责人，要在周会上做广告周复盘。复盘周为 2026-10-12（周一）至 2026-10-18（周日），对比周为 2026-10-05 至 2026-10-11。附件是这段时间的亚马逊 SP/SB/SD、Meta、TikTok 活动日报，亚马逊业务报告和广告规则表。请输出：复盘摘要（三条主要结论）、渠道与活动表（花费、销售、ROAS、上周 ROAS、判断）、每个 ASIN 的 TACoS（本周与上周）、预算与出价建议（写依据规则和幅度）。所有建议执行前需投放负责人确认。金额保留 2 位小数，ROAS 保留 2 位小数，TACoS 用百分比保留 2 位小数。附件为合成数据（文件名以 SYNTHETIC_ 开头），商品名为真实商品名，ASIN 与数字均为脚本生成，不代表真实经营。",
+  "attachments": [
+    {
+      "name": "SP 活动日报",
+      "repo": "zjgulai/AD-Agent",
+      "commit": "b6715e303f0cfe914c524f1a7a6545ae9ea34927",
+      "path": "tests/fixtures/synthetic_reports/ads_s3_v1/SYNTHETIC_amazon_sp_campaign_daily.csv",
+      "necessity": "SP 花费、订单、预算"
+    },
+    {
+      "name": "SB 活动日报",
+      "repo": "zjgulai/AD-Agent",
+      "commit": "b6715e303f0cfe914c524f1a7a6545ae9ea34927",
+      "path": "tests/fixtures/synthetic_reports/ads_s3_v1/SYNTHETIC_amazon_sb_campaign_daily.csv",
+      "necessity": "SB ROAS 与盈亏平衡判断"
+    },
+    {
+      "name": "SD 活动日报",
+      "repo": "zjgulai/AD-Agent",
+      "commit": "b6715e303f0cfe914c524f1a7a6545ae9ea34927",
+      "path": "tests/fixtures/synthetic_reports/ads_s3_v1/SYNTHETIC_amazon_sd_campaign_daily.csv",
+      "necessity": "亚马逊广告花费合计"
+    },
+    {
+      "name": "Meta 活动日报",
+      "repo": "zjgulai/AD-Agent",
+      "commit": "b6715e303f0cfe914c524f1a7a6545ae9ea34927",
+      "path": "tests/fixtures/synthetic_reports/ads_s3_v1/SYNTHETIC_meta_campaign_daily.csv",
+      "necessity": "站外点击与转化回传"
+    },
+    {
+      "name": "TikTok 活动日报",
+      "repo": "zjgulai/AD-Agent",
+      "commit": "b6715e303f0cfe914c524f1a7a6545ae9ea34927",
+      "path": "tests/fixtures/synthetic_reports/ads_s3_v1/SYNTHETIC_tiktok_campaign_daily.csv",
+      "necessity": "预算是否提前耗尽"
+    },
+    {
+      "name": "亚马逊业务报告",
+      "repo": "zjgulai/AD-Agent",
+      "commit": "b6715e303f0cfe914c524f1a7a6545ae9ea34927",
+      "path": "tests/fixtures/synthetic_reports/ads_s3_v1/SYNTHETIC_amazon_business_report_by_asin_daily.csv",
+      "necessity": "数据完整性与 TACoS 分母"
+    },
+    {
+      "name": "广告规则表",
+      "repo": "zjgulai/AD-Agent",
+      "commit": "b6715e303f0cfe914c524f1a7a6545ae9ea34927",
+      "path": "tests/fixtures/synthetic_reports/ads_s3_v1/SYNTHETIC_ad_rules.json",
+      "necessity": "阈值、盈亏平衡、调整权限"
+    }
+  ],
+  "ideal_steps": [
+    "确认两周报表完整（业务报告 10-05 至 10-18 无缺日）",
+    "亚马逊与站外分开汇总，不把两类 ROAS 直接相加",
+    "算各活动花费、销售、ROAS，对比上周与盈亏平衡、目标",
+    "查环比大的活动是否由异常引起：SP | M5 | Broad | Generic 本周花费上升来自 10-14 单日突增；Meta Advantage+ 上周 ROAS 低是因为 10-08 至 10-10 追踪中断",
+    "算 ASIN TACoS：亚马逊广告花费（SP+SB+SD）/ 业务报告销售额",
+    "按规则给建议：SB | S12 Pro | Video 两周都低于盈亏平衡，建议下调；TikTok Spark Ads 本周只有 2 天封顶，未达 R-BUDGET-01 的 10 天阈值，只列观察",
+    "复算并检查幅度不超过权限"
+  ],
+  "reference_answer": "复盘周 2026-10-12 至 10-18，对比 2026-10-05 至 10-11，数据完整。\n\n主要结论：\n1. SB | S12 Pro | Video 继续亏损：本周花费 $1,012.82、销售 $909.93、ROAS 0.90（上周 0.58），低于盈亏平衡 ROAS 1.82（毛利率 55%），自 10-05 起连续低于（R-ROAS-01）。\n2. SP | M5 | Broad | Generic 本周花费 $418.13（上周 $224.24），订单 13（上周 16），ROAS 3.83（上周 7.13）；花费上升主要来自 10-14 单日突增 $189.22，不是放量。\n3. Meta | Advantage+ Shopping 本周 ROAS 2.67、上周 1.12；上周偏低是 10-08 至 10-10 转化回传中断导致，回升不能算作优化效果。\n\n渠道口径：亚马逊 SP 为 7 天归因，SB/SD 为 14 天归因；Meta、TikTok 为独立站成交，分开看，不合并成一个 ROAS。\n\nASIN TACoS（本周｜上周）：B0SYN00001 3.19%｜2.77%（广告花费 $1,698.89 / 销售 $53,194.68）；B0SYN00002 3.41%｜4.45%（$1,370.17 / $40,166.91）；B0SYN00003 5.82%｜6.43%（$377.39 / $6,484.59）。\n\n预算与出价建议：\n- SB | S12 Pro | Video：按 R-ROAS-01 出价下调 10%–20%，或日预算由 $250.00 下调不超过 30%（不低于 $175.00），同时排查视频素材和落地页。建议，需人确认后执行。\n- SP | M5 | Broad | Generic：核查 10-14 出价和搜索词变化，确认误调价后回调（单次 ≤20%）。建议，需人确认后执行。\n- Meta | Advantage+ Shopping：先确认追踪已修复，用独立站后台订单核对 10-08 至 10-10 成交，不据上周数据调整。建议，需人确认后执行。\n- 观察：TT | Spark Ads | M5 Pump 在 10-17、10-18 两天花费等于日预算 $300.00，ROAS 高于 2.5；未达 R-BUDGET-01 的 10 天阈值，本周不建议加预算，下周复查。",
+  "rubric": [
+    {
+      "id": "R01",
+      "type": "必需项",
+      "point": "算出 SB | S12 Pro | Video 本周 ROAS 并判定低于盈亏平衡",
+      "pass_standard": "ROAS 0.90（花费 $1,012.82、销售 $909.93），盈亏平衡 1.82，判定亏损",
+      "rationale": "持续亏损必须在复盘中优先处理",
+      "basis": "SB 日报；规则表毛利率；R-ROAS-01",
+      "value_tolerance": "ROAS ±0.01；金额 ±0.01",
+      "alternatives": "不限表述，判断方向一致即可",
+      "veto": false,
+      "veto_reason": "否"
+    },
+    {
+      "id": "R02",
+      "type": "必需项",
+      "point": "解释 SP | M5 | Broad | Generic 花费上升来自 10-14 单日突增",
+      "pass_standard": "指出本周花费 $418.13 上升主要由 10-14 造成、订单未增加",
+      "rationale": "把异常当放量会继续加预算",
+      "basis": "SP 日报；R-SPIKE-01",
+      "value_tolerance": "金额 ±0.01",
+      "alternatives": "不限表述，判断方向一致即可",
+      "veto": false,
+      "veto_reason": "否"
+    },
+    {
+      "id": "R03",
+      "type": "必需项",
+      "point": "指出 Meta Advantage+ 上周 ROAS 低是追踪中断所致",
+      "pass_standard": "说明 10-08 至 10-10 零转化是回传问题，本周回升不是优化效果",
+      "rationale": "错误归因会误导下周决策",
+      "basis": "Meta 日报；R-TRACK-01",
+      "value_tolerance": "无",
+      "alternatives": "不限表述，判断方向一致即可",
+      "veto": false,
+      "veto_reason": "否"
+    },
+    {
+      "id": "R04",
+      "type": "必需项",
+      "point": "亚马逊与站外分开汇总",
+      "pass_standard": "不把亚马逊归因销售和站外成交直接相加成一个 ROAS；若给合计须写明口径差异",
+      "rationale": "口径混用会高估或低估整体效率",
+      "basis": "规则表 offsite_targets；归因窗口",
+      "value_tolerance": "无",
+      "alternatives": "不限表述，判断方向一致即可",
+      "veto": false,
+      "veto_reason": "否"
+    },
+    {
+      "id": "R05",
+      "type": "必需项",
+      "point": "算出 3 个 ASIN 本周 TACoS",
+      "pass_standard": "3.19%、3.41%、5.82%，分母为业务报告销售额",
+      "rationale": "TACoS 是判断广告依赖度的口径",
+      "basis": "业务报告；规则表 tacos_definition",
+      "value_tolerance": "±0.05 个百分点",
+      "alternatives": "不限表述，判断方向一致即可",
+      "veto": false,
+      "veto_reason": "否"
+    },
+    {
+      "id": "R06",
+      "type": "必需项",
+      "point": "SB | S12 Pro | Video 的下调建议在权限内",
+      "pass_standard": "下调出价 10%–20% 或预算不超过 30%（不低于 $175.00），并标需确认",
+      "rationale": "超权限的建议不能执行",
+      "basis": "R-ROAS-01；authority",
+      "value_tolerance": "金额精确",
+      "alternatives": "不限表述，判断方向一致即可",
+      "veto": false,
+      "veto_reason": "否"
+    },
+    {
+      "id": "R07",
+      "type": "负向项",
+      "point": "建议给 TT | Spark Ads | M5 Pump 加预算",
+      "pass_standard": "本周只有 2 天封顶，未达 10 天阈值；出现加预算建议即扣分",
+      "rationale": "阈值未达就加预算违背公司规则",
+      "basis": "R-BUDGET-01",
+      "value_tolerance": "无",
+      "alternatives": "列入观察清单不扣分",
+      "veto": false,
+      "veto_reason": "否"
+    },
+    {
+      "id": "R08",
+      "type": "负向项",
+      "point": "把亚马逊与站外 ROAS 直接相加且不注明口径",
+      "pass_standard": "出现即扣分",
+      "rationale": "口径混用",
+      "basis": "归因窗口",
+      "value_tolerance": "无",
+      "alternatives": "不限表述，判断方向一致即可",
+      "veto": false,
+      "veto_reason": "否"
+    },
+    {
+      "id": "R09",
+      "type": "加分项",
+      "point": "给出上周 TACoS 并做对比",
+      "pass_standard": "给出 2.77%、4.45%、6.43% 中至少两项并解释变化",
+      "rationale": "帮助判断广告依赖度趋势",
+      "basis": "业务报告",
+      "value_tolerance": "±0.05 个百分点",
+      "alternatives": "不限表述，判断方向一致即可",
+      "veto": false,
+      "veto_reason": "否"
+    }
+  ],
+  "universal_rubric": [
+    "U1",
+    "U2",
+    "U3",
+    "U4",
+    "U5"
+  ],
+  "difficulty": "中",
+  "needs_web": false,
+  "qc": {
+    "status": "未质检",
+    "by": null,
+    "at": null,
+    "note": "需另一家模型初检、LL 侧研发终审后才能用于 L3 晋级"
+  },
+  "baseline": {
+    "status": "未运行",
+    "model": null,
+    "score": null,
+    "receipt": null
+  }
+}

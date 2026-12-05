@@ -1,0 +1,181 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/zjgulai/skills-library/docs/skill-spec-v1/schemas/skill.schema.json",
+  "title": "Sage 技能记录 v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "skill_id", "name", "title_zh", "version", "domain", "scene", "work_ids", "expert_ids", "sources", "body", "trigger", "inputs", "outputs", "steps", "stop_conditions", "references", "eval_items", "rubric", "checks", "level", "verification", "gaps", "next_action", "owner", "updated"],
+  "properties": {
+    "schema_version": {"const": "skill-record/v1"},
+    "skill_id": {"type": "string", "pattern": "^SKL-[A-Z]{2,5}-[0-9]{3}$"},
+    "name": {"type": "string", "pattern": "^[a-z0-9][a-z0-9-]{2,63}$"},
+    "title_zh": {"type": "string", "minLength": 2},
+    "version": {"type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"},
+    "domain": {"enum": ["S1", "S2", "S3", "S4", "S5", "S6", "S7", "S8", "S9", "S10", "平台"]},
+    "scene": {"type": "string", "pattern": "^[0-9]+\\.[0-9]+$"},
+    "work_ids": {"type": "array", "minItems": 1, "items": {"type": "string", "pattern": "^[A-Z][0-9]{2}$"}},
+    "expert_ids": {"type": "array", "minItems": 1, "items": {"type": "string", "pattern": "^AGT-[0-9]{3}$"}},
+    "sources": {
+      "type": "array", "minItems": 1,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["repo", "branch", "commit", "path", "license", "visibility", "brand_risk", "adaptation"],
+        "properties": {
+          "repo": {"type": "string", "pattern": "^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$"},
+          "branch": {"type": "string", "minLength": 1},
+          "commit": {"type": "string", "pattern": "^[0-9a-f]{7,40}$"},
+          "path": {"type": "string", "minLength": 1},
+          "license": {"type": "string", "minLength": 2},
+          "visibility": {"enum": ["public", "private"]},
+          "brand_risk": {"enum": ["无", "低", "中", "高"]},
+          "adaptation": {"enum": ["原样", "改写", "重写"]},
+          "note": {"type": "string"}
+        }
+      }
+    },
+    "body": {"const": "SKILL.md"},
+    "trigger": {
+      "type": "object", "additionalProperties": false,
+      "required": ["description", "when_to_use", "when_not_to_use", "near_miss_examples"],
+      "properties": {
+        "description": {"type": "string", "minLength": 20},
+        "when_to_use": {"type": "array", "minItems": 1, "items": {"type": "string"}},
+        "when_not_to_use": {"type": "array", "minItems": 1, "items": {"type": "string"}},
+        "near_miss_examples": {"type": "array", "minItems": 2, "items": {"type": "string"}}
+      }
+    },
+    "inputs": {
+      "type": "array", "minItems": 1,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["name", "type", "required", "example"],
+        "properties": {
+          "name": {"type": "string"},
+          "type": {"type": "string"},
+          "required": {"type": "boolean"},
+          "example": {"type": "string"}
+        }
+      }
+    },
+    "outputs": {
+      "type": "array", "minItems": 1,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["deliverable", "format", "acceptance_rule"],
+        "properties": {
+          "deliverable": {"type": "string"},
+          "format": {"type": "string"},
+          "acceptance_rule": {"type": "string"}
+        }
+      }
+    },
+    "steps": {"type": "array", "minItems": 3, "items": {"type": "string"}},
+    "stop_conditions": {"type": "array", "minItems": 2, "items": {"type": "string"}},
+    "references": {"type": "array", "items": {"type": "string"}},
+    "eval_items": {
+      "type": "array",
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["item_id", "purpose"],
+        "properties": {
+          "item_id": {"type": "string", "pattern": "^EVL-[A-Z]{2,5}-([0-9]{3}|H[0-9]{2})$"},
+          "purpose": {"enum": ["发题", "留出", "回归"]},
+          "rubric_ref": {"type": "string"}
+        }
+      }
+    },
+    "rubric": {
+      "type": "object", "additionalProperties": false,
+      "required": ["fields", "universal", "weights", "pass_score"],
+      "properties": {
+        "fields": {"const": "xpert-8"},
+        "universal": {"type": "array", "minItems": 5, "items": {"enum": ["U1", "U2", "U3", "U4", "U5"]}},
+        "weights": {
+          "type": "object", "additionalProperties": false,
+          "required": ["required", "bonus", "negative_penalty"],
+          "properties": {
+            "required": {"const": 3},
+            "bonus": {"const": 1},
+            "negative_penalty": {"const": 3}
+          }
+        },
+        "pass_score": {"const": 90}
+      }
+    },
+    "checks": {
+      "type": "object", "additionalProperties": false,
+      "required": ["A", "B", "C", "D", "E"],
+      "properties": {
+        "A": {"$ref": "#/$defs/check"},
+        "B": {
+          "type": "object", "additionalProperties": false,
+          "required": ["status"],
+          "properties": {
+            "status": {"$ref": "#/$defs/status"},
+            "trigger_rate": {"type": ["number", "null"], "minimum": 0, "maximum": 1},
+            "near_miss_rate": {"type": ["number", "null"], "minimum": 0, "maximum": 1},
+            "model": {"type": ["string", "null"]},
+            "receipt": {"type": ["string", "null"]},
+            "at": {"type": ["string", "null"]}
+          }
+        },
+        "C": {
+          "type": "object", "additionalProperties": false,
+          "required": ["status"],
+          "properties": {
+            "status": {"$ref": "#/$defs/status"},
+            "groups": {"type": ["integer", "null"], "minimum": 0},
+            "min_score": {"type": ["number", "null"]},
+            "receipt": {"type": ["string", "null"]},
+            "at": {"type": ["string", "null"]}
+          }
+        },
+        "D": {
+          "type": "object", "additionalProperties": false,
+          "required": ["status"],
+          "properties": {
+            "status": {"$ref": "#/$defs/status"},
+            "delta": {"type": ["number", "null"]},
+            "ci_low": {"type": ["number", "null"]},
+            "ci_high": {"type": ["number", "null"]},
+            "heldout_delta": {"type": ["number", "null"]},
+            "runs": {"type": ["integer", "null"], "minimum": 0},
+            "baseline": {"type": ["string", "null"]},
+            "receipt": {"type": ["string", "null"]},
+            "at": {"type": ["string", "null"]}
+          }
+        },
+        "E": {"$ref": "#/$defs/check"}
+      }
+    },
+    "level": {"enum": ["L0", "L1", "L2", "L3"]},
+    "verification": {"enum": ["未检验", "候选", "已验证", "退化", "下架"]},
+    "gaps": {
+      "type": "array",
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["type", "detail", "handoff_to"],
+        "properties": {
+          "type": {"enum": ["缺技能", "缺题", "缺数据", "缺字段"]},
+          "detail": {"type": "string", "minLength": 4},
+          "handoff_to": {"type": "string", "minLength": 1}
+        }
+      }
+    },
+    "next_action": {"type": "string", "minLength": 2},
+    "owner": {"type": "string", "minLength": 1},
+    "updated": {"type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"}
+  },
+  "$defs": {
+    "status": {"enum": ["未运行", "通过", "未通过"]},
+    "check": {
+      "type": "object", "additionalProperties": false,
+      "required": ["status"],
+      "properties": {
+        "status": {"$ref": "#/$defs/status"},
+        "receipt": {"type": ["string", "null"]},
+        "at": {"type": ["string", "null"]}
+      }
+    }
+  }
+}

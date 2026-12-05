@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/zjgulai/skills-library/docs/skill-spec-v1/schemas/trigger-set.schema.json",
+  "title": "Sage 触发集 v1（检验 B）",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "set_id", "domain", "scene", "candidate_skills", "should_trigger", "near_miss"],
+  "properties": {
+    "schema_version": {"const": "trigger-set/v1"},
+    "set_id": {"type": "string", "pattern": "^TRG-[A-Z0-9]{2,8}-[0-9]{3}$"},
+    "domain": {"enum": ["S1", "S2", "S3", "S4", "S5", "S6", "S7", "S8", "S9", "S10", "平台"]},
+    "scene": {"type": "string", "pattern": "^[0-9]+\\.[0-9]+$"},
+    "candidate_skills": {"type": "array", "minItems": 1, "items": {"type": "string", "pattern": "^SKL-[A-Z]{2,5}-[0-9]{3}$"}},
+    "should_trigger": {
+      "type": "array", "minItems": 10,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["id", "text", "expected_skill"],
+        "properties": {
+          "id": {"type": "string", "pattern": "^T[0-9]{2}$"},
+          "text": {"type": "string", "minLength": 6},
+          "expected_skill": {"type": "string", "pattern": "^SKL-[A-Z]{2,5}-[0-9]{3}$"}
+        }
+      }
+    },
+    "near_miss": {
+      "type": "array", "minItems": 10,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["id", "text", "why_not"],
+        "properties": {
+          "id": {"type": "string", "pattern": "^N[0-9]{2}$"},
+          "text": {"type": "string", "minLength": 6},
+          "why_not": {"type": "string", "minLength": 4}
+        }
+      }
+    }
+  }
+}

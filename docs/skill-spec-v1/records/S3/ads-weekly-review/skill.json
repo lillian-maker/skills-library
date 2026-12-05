@@ -1,0 +1,215 @@
+{
+  "schema_version": "skill-record/v1",
+  "skill_id": "SKL-ADS-002",
+  "name": "ads-weekly-review",
+  "title_zh": "广告周复盘与预算建议",
+  "version": "0.1.0",
+  "domain": "S3",
+  "scene": "3.4",
+  "work_ids": [
+    "R11"
+  ],
+  "expert_ids": [
+    "AGT-032"
+  ],
+  "sources": [
+    {
+      "repo": "zjgulai/data_analysis_expert",
+      "branch": "main",
+      "commit": "e99f7089791b31891a7b5bb9cc352f161852c8e3",
+      "path": "cross_border_ecommerce_skills/skills/12-marketing-analysis/ad-attribution/SKILL.md",
+      "license": "NOASSERTION",
+      "visibility": "public",
+      "brand_risk": "无",
+      "adaptation": "重写",
+      "note": "仓库没有授权文件；与本仓同属 zjgulai。只取 ROAS 评估、渠道效率与边际 ROAS 的预算判断思路，未复制示例数据。"
+    },
+    {
+      "repo": "zjgulai/data_analysis_expert",
+      "branch": "main",
+      "commit": "e99f7089791b31891a7b5bb9cc352f161852c8e3",
+      "path": "cross_border_ecommerce_skills/skills/16-channel-analysis/ad-performance-analysis/SKILL.md",
+      "license": "NOASSERTION",
+      "visibility": "public",
+      "brand_risk": "低",
+      "adaptation": "重写",
+      "note": "仓库没有授权文件；与本仓同属 zjgulai。只取指标体系与归因窗口、数据延迟等注意事项，未复制示例数据。"
+    },
+    {
+      "repo": "zjgulai/lute_skills_starlink",
+      "branch": "main",
+      "commit": "c40b413284f68ff4e2c9cdcbf66b56b14eb93629",
+      "path": "skills/so-amazon-ppc-analyzer/SKILL.md",
+      "license": "MIT",
+      "visibility": "private",
+      "brand_risk": "低",
+      "adaptation": "重写",
+      "note": "取审计维度、搜索词卫生、只给建议不执行的原则；未使用该技能 tests/ 下的品牌样例。来源仓为私有仓，本记录只引用路径与提交，正文为重写。"
+    }
+  ],
+  "body": "SKILL.md",
+  "trigger": {
+    "description": "做什么：按周复盘亚马逊与站外广告，分渠道、分活动算花费、销售、ROAS、ACoS 和各 ASIN 的 TACoS，对比上周和目标，解释变化原因，并在权限内给出预算与出价建议。何时用：投放负责人做周会复盘、要\"本周广告表现怎么样、下周预算怎么调\"，或广告诊断单次运行交来一到两周报表时。何时不用：只看昨天有没有异常（改用 ads-daily-monitor）；逐条清理搜索词（改用 ads-search-term-negation）；整店利润或库存规划。",
+    "when_to_use": [
+      "周会复盘，看本周广告表现并和上周、目标对比",
+      "决定下周预算和出价怎么调",
+      "广告诊断单次运行交来一到两周报表"
+    ],
+    "when_not_to_use": [
+      "只看昨天有没有异常（ads-daily-monitor）",
+      "逐条清理搜索词（ads-search-term-negation）",
+      "整店利润、定价或库存规划"
+    ],
+    "near_miss_examples": [
+      "昨天 SP 花费突然涨了很多，帮我看看怎么回事",
+      "这个月整店利润怎么样，要不要降价",
+      "帮我把这份搜索词报告里该否的词挑出来"
+    ]
+  },
+  "inputs": [
+    {
+      "name": "广告活动日报",
+      "type": "CSV",
+      "required": true,
+      "example": "SYNTHETIC_amazon_sp_campaign_daily.csv（Date, Campaign Name, Budget, Spend, Clicks, 7 Day Total Orders, 7 Day Total Sales）"
+    },
+    {
+      "name": "广告规则表",
+      "type": "JSON",
+      "required": true,
+      "example": "SYNTHETIC_ad_rules.json（毛利率、目标 ACoS、阈值、调整权限）"
+    },
+    {
+      "name": "亚马逊业务报告",
+      "type": "CSV",
+      "required": false,
+      "example": "SYNTHETIC_amazon_business_report_by_asin_daily.csv"
+    },
+    {
+      "name": "复盘周",
+      "type": "日期区间",
+      "required": true,
+      "example": "2026-10-12 至 2026-10-18，对比 2026-10-05 至 2026-10-11"
+    }
+  ],
+  "outputs": [
+    {
+      "deliverable": "复盘摘要",
+      "format": "Markdown",
+      "acceptance_rule": "写明复盘周、对比周、数据缺失和三条主要结论"
+    },
+    {
+      "deliverable": "渠道与活动表",
+      "format": "Markdown 表格",
+      "acceptance_rule": "亚马逊与站外分开；数字可复算，金额 2 位小数"
+    },
+    {
+      "deliverable": "ASIN TACoS 表",
+      "format": "Markdown 表格",
+      "acceptance_rule": "分母为业务报告销售额，缺日剔除或注明"
+    },
+    {
+      "deliverable": "预算与出价建议",
+      "format": "Markdown 表格",
+      "acceptance_rule": "每条有规则依据和幅度，不超过权限，未达阈值不建议加预算"
+    }
+  ],
+  "steps": [
+    "核对两周数据完整性",
+    "亚马逊与站外分渠道汇总",
+    "算活动 ROAS/ACoS 与 ASIN TACoS，对比上周与目标",
+    "先排除异常再解释环比变化",
+    "按规则判断预算与出价，未达阈值列入观察",
+    "排优先级",
+    "复算并核对权限"
+  ],
+  "stop_conditions": [
+    "只给建议，不执行任何调整",
+    "幅度不超过规则表权限",
+    "目标或毛利率缺失、活动名对不上、复盘周与报表不重合时停下问人",
+    "报表读取失败时明确报错"
+  ],
+  "references": [],
+  "eval_items": [
+    {
+      "item_id": "EVL-ADS-002",
+      "purpose": "发题",
+      "rubric_ref": "evalsets/S3/items/EVL-ADS-002.json"
+    },
+    {
+      "item_id": "EVL-ADS-H02",
+      "purpose": "留出"
+    }
+  ],
+  "rubric": {
+    "fields": "xpert-8",
+    "universal": [
+      "U1",
+      "U2",
+      "U3",
+      "U4",
+      "U5"
+    ],
+    "weights": {
+      "required": 3,
+      "bonus": 1,
+      "negative_penalty": 3
+    },
+    "pass_score": 90
+  },
+  "checks": {
+    "A": {
+      "status": "通过",
+      "receipt": "node skill-lifecycle/trial-home/screening/skill-record-check.mjs docs/skill-spec-v1 → ok: true，findings 0",
+      "at": "2026-12-05"
+    },
+    "B": {
+      "status": "未运行",
+      "trigger_rate": null,
+      "near_miss_rate": null,
+      "model": null,
+      "receipt": null,
+      "at": null
+    },
+    "C": {
+      "status": "未运行",
+      "groups": null,
+      "min_score": null,
+      "receipt": null,
+      "at": null
+    },
+    "D": {
+      "status": "未运行",
+      "delta": null,
+      "ci_low": null,
+      "ci_high": null,
+      "heldout_delta": null,
+      "runs": null,
+      "baseline": null,
+      "receipt": null,
+      "at": null
+    },
+    "E": {
+      "status": "未运行",
+      "receipt": null,
+      "at": null
+    }
+  },
+  "level": "L0",
+  "verification": "候选",
+  "gaps": [
+    {
+      "type": "缺题",
+      "detail": "进 L3 需至少 5 道合格题（含 2 道留出），现有 1 道发题、1 道留出，均未质检。",
+      "handoff_to": "LL 侧研发（出题与终审）"
+    },
+    {
+      "type": "缺数据",
+      "detail": "真实广告报表未到位，当前题和样例只用 AD-Agent 合成报表 ads_s3_v1；真实导出到位后只在本地测试，不进公开仓。",
+      "handoff_to": "LL（提供真实导出）"
+    }
+  ],
+  "next_action": "跑检验 B（触发集 TRG-S3-001，模型 Opus 5.5，额度不足时用 DeepSeek V4 Pro，上限 50 元）；题质检合格后跑检验 C。",
+  "owner": "LL",
+  "updated": "2026-12-05"
+}

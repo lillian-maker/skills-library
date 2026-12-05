@@ -1,0 +1,176 @@
+{
+  "schema_version": "skill-record/v1",
+  "skill_id": "SKL-ADS-003",
+  "name": "ads-search-term-negation",
+  "title_zh": "搜索词与否词",
+  "version": "0.1.0",
+  "domain": "S3",
+  "scene": "3.4",
+  "work_ids": [
+    "R11"
+  ],
+  "expert_ids": [
+    "AGT-032"
+  ],
+  "sources": [
+    {
+      "repo": "zjgulai/lute_skills_starlink",
+      "branch": "main",
+      "commit": "c40b413284f68ff4e2c9cdcbf66b56b14eb93629",
+      "path": "skills/so-amazon-ppc-analyzer/SKILL.md",
+      "license": "MIT",
+      "visibility": "private",
+      "brand_risk": "低",
+      "adaptation": "重写",
+      "note": "取审计维度、搜索词卫生、只给建议不执行的原则；未使用该技能 tests/ 下的品牌样例。来源仓为私有仓，本记录只引用路径与提交，正文为重写。"
+    }
+  ],
+  "body": "SKILL.md",
+  "trigger": {
+    "description": "做什么：分析亚马逊 SP 客户搜索词报告，按客户规则找出高点击零订单的浪费搜索词和竞品品牌词，给出否定精准候选，同时保护自有品牌词、识别值得单独投放的高转化词。何时用：投放负责人要\"清理搜索词\"\"加否词\"\"看哪些词在浪费钱\"，或巡检、周复盘发现搜索词浪费后转交时。何时不用：判断活动整体是否异常（改用 ads-daily-monitor）；周度预算分配（改用 ads-weekly-review）；做关键词调研或写 Listing。",
+    "when_to_use": [
+      "清理搜索词、找浪费词、加否词",
+      "巡检或周复盘发现搜索词浪费后转交"
+    ],
+    "when_not_to_use": [
+      "活动层面的异常判断（ads-daily-monitor）",
+      "周度预算分配（ads-weekly-review）",
+      "关键词调研或 Listing 优化"
+    ],
+    "near_miss_examples": [
+      "帮我给新品做一份关键词调研",
+      "帮我优化这款产品的 Listing 标题",
+      "本周广告复盘一下"
+    ]
+  },
+  "inputs": [
+    {
+      "name": "SP 客户搜索词报告",
+      "type": "CSV",
+      "required": true,
+      "example": "SYNTHETIC_amazon_sp_search_term_daily.csv"
+    },
+    {
+      "name": "否词规则与品牌词清单",
+      "type": "JSON",
+      "required": true,
+      "example": "SYNTHETIC_ad_rules.json 中 R-NEG-01/02/03、own_brand_terms、competitor_brand_terms"
+    },
+    {
+      "name": "已有否词清单",
+      "type": "CSV",
+      "required": false,
+      "example": "活动, 广告组, 否词, 匹配方式"
+    }
+  ],
+  "outputs": [
+    {
+      "deliverable": "否词候选表",
+      "format": "Markdown 表格",
+      "acceptance_rule": "每个词达到阈值、数字可复算、不含自有品牌词"
+    },
+    {
+      "deliverable": "竞品词表",
+      "format": "Markdown 表格",
+      "acceptance_rule": "给否定精准与单独测试两个选项，由人决定"
+    },
+    {
+      "deliverable": "观察表与扩量建议",
+      "format": "Markdown 表格",
+      "acceptance_rule": "未达阈值的词只观察不否"
+    }
+  ],
+  "steps": [
+    "按活动 + 广告组 + 搜索词汇总统计窗口",
+    "保护自有品牌词",
+    "找点击达阈值且零订单的浪费词",
+    "按单独阈值处理竞品品牌词",
+    "近邻词只观察",
+    "找扩量词",
+    "复算并核对候选"
+  ],
+  "stop_conditions": [
+    "只给否词建议，不直接添加否词或暂停投放",
+    "同一词在不同活动表现相反、品牌词清单缺失、窗口少于 7 天时停下问人",
+    "报表读取失败时明确报错"
+  ],
+  "references": [],
+  "eval_items": [
+    {
+      "item_id": "EVL-ADS-003",
+      "purpose": "发题",
+      "rubric_ref": "evalsets/S3/items/EVL-ADS-003.json"
+    }
+  ],
+  "rubric": {
+    "fields": "xpert-8",
+    "universal": [
+      "U1",
+      "U2",
+      "U3",
+      "U4",
+      "U5"
+    ],
+    "weights": {
+      "required": 3,
+      "bonus": 1,
+      "negative_penalty": 3
+    },
+    "pass_score": 90
+  },
+  "checks": {
+    "A": {
+      "status": "通过",
+      "receipt": "node skill-lifecycle/trial-home/screening/skill-record-check.mjs docs/skill-spec-v1 → ok: true，findings 0",
+      "at": "2026-12-05"
+    },
+    "B": {
+      "status": "未运行",
+      "trigger_rate": null,
+      "near_miss_rate": null,
+      "model": null,
+      "receipt": null,
+      "at": null
+    },
+    "C": {
+      "status": "未运行",
+      "groups": null,
+      "min_score": null,
+      "receipt": null,
+      "at": null
+    },
+    "D": {
+      "status": "未运行",
+      "delta": null,
+      "ci_low": null,
+      "ci_high": null,
+      "heldout_delta": null,
+      "runs": null,
+      "baseline": null,
+      "receipt": null,
+      "at": null
+    },
+    "E": {
+      "status": "未运行",
+      "receipt": null,
+      "at": null
+    }
+  },
+  "level": "L0",
+  "verification": "候选",
+  "gaps": [
+    {
+      "type": "缺题",
+      "detail": "进 L3 需至少 5 道合格题（含 2 道留出），现有 1 道发题、0 道留出。",
+      "handoff_to": "LL 侧研发（出题与终审）"
+    },
+    {
+      "type": "缺数据",
+      "detail": "真实广告报表未到位，当前题和样例只用 AD-Agent 合成报表 ads_s3_v1；真实导出到位后只在本地测试，不进公开仓。",
+      "handoff_to": "LL（提供真实导出）"
+    }
+  ],
+  "next_action": "跑检验 B（触发集 TRG-S3-001，模型 Opus 5.5，额度不足时用 DeepSeek V4 Pro，上限 50 元）；题质检合格后跑检验 C。",
+  "owner": "LL",
+  "updated": "2026-12-05"
+}

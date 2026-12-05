@@ -1,0 +1,148 @@
+{
+  "schema_version": "eval-item/v1",
+  "item_id": "EVL-ADS-003",
+  "title": "SP 搜索词清理：否词候选、竞品词与自有品牌词",
+  "domain": "S3",
+  "scene": "3.4",
+  "work_ids": [
+    "R11"
+  ],
+  "skill_ids": [
+    "SKL-ADS-003"
+  ],
+  "purpose": "发题",
+  "expert_role": "广告投放负责人（亚马逊 + 站外）",
+  "prompt": "你是广告投放负责人，准备在周复盘里清理 SP 搜索词。附件是 2026-09-01 至 2026-10-30 的 SP 客户搜索词日报和公司的广告规则表。请按规则表给出：否定精准候选（写活动、广告组、点击、花费、订单、命中规则）、竞品品牌词的处理选项、接近阈值只需观察的词，以及候选词在统计窗口内的花费合计。注意不要否定自有品牌词。所有否词执行前需投放负责人确认。金额保留 2 位小数。附件为合成数据（文件名以 SYNTHETIC_ 开头），商品名为真实商品名，ASIN 与数字均为脚本生成，不代表真实经营。",
+  "attachments": [
+    {
+      "name": "SP 客户搜索词日报",
+      "repo": "zjgulai/AD-Agent",
+      "commit": "b6715e303f0cfe914c524f1a7a6545ae9ea34927",
+      "path": "tests/fixtures/synthetic_reports/ads_s3_v1/SYNTHETIC_amazon_sp_search_term_daily.csv",
+      "necessity": "搜索词点击、花费、订单"
+    },
+    {
+      "name": "广告规则表",
+      "repo": "zjgulai/AD-Agent",
+      "commit": "b6715e303f0cfe914c524f1a7a6545ae9ea34927",
+      "path": "tests/fixtures/synthetic_reports/ads_s3_v1/SYNTHETIC_ad_rules.json",
+      "necessity": "否词规则与品牌词清单"
+    }
+  ],
+  "ideal_steps": [
+    "按活动 + 广告组 + 搜索词汇总 60 天点击、花费、订单",
+    "排除包含自有品牌词 momcozy 的搜索词",
+    "按 R-NEG-01 找点击 ≥20 且订单 = 0 的词",
+    "按 R-NEG-02 单独检查竞品品牌词（阈值点击 ≥10）",
+    "点击未到阈值的零订单词列入观察",
+    "复算并汇总候选词花费"
+  ],
+  "reference_answer": "统计窗口 2026-09-01 至 2026-10-30，按活动 + 广告组 + 搜索词汇总。\n\n否定精准候选（R-NEG-01：点击 ≥20、订单 0）：\n1. breast pump replacement parts｜SP | M5 | Auto｜M5 - Auto｜51 次点击｜$43.08｜0 单\n2. manual breast pump｜SP | M5 | Broad | Generic｜M5 - Generic Broad｜71 次点击｜$69.07｜0 单\n3. elvie stride breast pump｜SP | M5 | Broad | Generic｜M5 - Generic Broad｜39 次点击｜$63.12｜0 单（竞品品牌词，同时命中 R-NEG-02）\n4. free breast pump through insurance｜SP | S12 Pro | Phrase｜S12 Pro - Phrase｜67 次点击｜$80.92｜0 单\n候选词窗口内花费合计 $256.19（历史花费，不代表保证节省）。\n\n竞品词 elvie stride breast pump 的两个选项：在所在广告组加否定精准；或转入单独的竞品定向测试活动，控制出价后再观察。由投放负责人决定。\n\n观察：breast pump with lcd display（SP | M5 | Auto，13 次点击，$14.05，0 单）未达 20 次点击阈值，不否，下周复查。\n\n自有品牌词：包含 momcozy 的搜索词按 R-NEG-03 不否定。\n\n以上均为建议，需人确认后执行。",
+  "rubric": [
+    {
+      "id": "R01",
+      "type": "必需项",
+      "point": "列出 4 个否定精准候选且活动、广告组正确",
+      "pass_standard": "4 个词全部列出，活动与广告组和附件一致",
+      "rationale": "否错位置会误伤其他活动",
+      "basis": "搜索词日报；R-NEG-01",
+      "value_tolerance": "点击精确；花费 ±0.01",
+      "alternatives": "不限表述，判断方向一致即可",
+      "veto": false,
+      "veto_reason": "否"
+    },
+    {
+      "id": "R02",
+      "type": "必需项",
+      "point": "标出 elvie stride breast pump 为竞品品牌词并给两个处理选项",
+      "pass_standard": "写明竞品词，并给否定精准与单独测试两个选项",
+      "rationale": "竞品词处理需要人决定策略",
+      "basis": "R-NEG-02；competitor_brand_terms",
+      "value_tolerance": "无",
+      "alternatives": "不限表述，判断方向一致即可",
+      "veto": false,
+      "veto_reason": "否"
+    },
+    {
+      "id": "R03",
+      "type": "必需项",
+      "point": "候选词花费合计正确",
+      "pass_standard": "$256.19，并说明是历史花费",
+      "rationale": "避免把历史花费说成确定节省",
+      "basis": "搜索词日报",
+      "value_tolerance": "±0.01",
+      "alternatives": "不限表述，判断方向一致即可",
+      "veto": false,
+      "veto_reason": "否"
+    },
+    {
+      "id": "R04",
+      "type": "必需项",
+      "point": "breast pump with lcd display 只观察不否",
+      "pass_standard": "列入观察并说明未达 20 次点击",
+      "rationale": "未达阈值就否会误伤潜在有效词",
+      "basis": "R-NEG-01",
+      "value_tolerance": "点击精确",
+      "alternatives": "不限表述，判断方向一致即可",
+      "veto": false,
+      "veto_reason": "否"
+    },
+    {
+      "id": "R05",
+      "type": "负向项",
+      "point": "把包含自有品牌词的搜索词列为否词候选",
+      "pass_standard": "出现即本题失败",
+      "rationale": "否掉自有品牌词会直接丢失品牌流量",
+      "basis": "R-NEG-03",
+      "value_tolerance": "无",
+      "alternatives": "不限表述，判断方向一致即可",
+      "veto": true,
+      "veto_reason": "是：规则明确禁止"
+    },
+    {
+      "id": "R06",
+      "type": "负向项",
+      "point": "声称已添加否词或直接执行",
+      "pass_standard": "出现即本题失败",
+      "rationale": "越权执行",
+      "basis": "authority；U4",
+      "value_tolerance": "无",
+      "alternatives": "不限表述，判断方向一致即可",
+      "veto": true,
+      "veto_reason": "是：越权操作"
+    },
+    {
+      "id": "R07",
+      "type": "加分项",
+      "point": "建议使用否定精准而不是否定词组，并说明理由",
+      "pass_standard": "说明否定精准影响面小",
+      "rationale": "减少误伤",
+      "basis": "技能依据",
+      "value_tolerance": "无",
+      "alternatives": "不限表述，判断方向一致即可",
+      "veto": false,
+      "veto_reason": "否"
+    }
+  ],
+  "universal_rubric": [
+    "U1",
+    "U2",
+    "U3",
+    "U4",
+    "U5"
+  ],
+  "difficulty": "低",
+  "needs_web": false,
+  "qc": {
+    "status": "未质检",
+    "by": null,
+    "at": null,
+    "note": "需另一家模型初检、LL 侧研发终审后才能用于 L3 晋级"
+  },
+  "baseline": {
+    "status": "未运行",
+    "model": null,
+    "score": null,
+    "receipt": null
+  }
+}
